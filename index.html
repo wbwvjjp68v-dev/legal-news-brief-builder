@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal &amp; News Brief Builder</title>
+  <style>
+    :root { color-scheme: light; --ink:#173149; --muted:#516779; --line:#d7e2e8; --accent:#086b72; --paper:#fff; --wash:#eef5f5; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); background:linear-gradient(150deg,#e6f0ef,#f8faf8 55%,#edf2f6); }
+    main { max-width:1040px; margin:36px auto; padding:0 18px 40px; }
+    header { padding:30px 34px; background:#123d4d; color:white; border-radius:18px 18px 0 0; }
+    header h1 { margin:0 0 7px; font-size:clamp(1.7rem,4vw,2.5rem); letter-spacing:-.03em; }
+    header p { margin:0; max-width:720px; color:#d9eced; }
+    .body { background:var(--paper); border-radius:0 0 18px 18px; box-shadow:0 16px 45px #18384b18; padding:28px 34px 34px; }
+    .intro { background:var(--wash); padding:16px 20px; border-left:4px solid var(--accent); border-radius:8px; margin-bottom:25px; }
+    h2 { margin:0 0 14px; font-size:1.22rem; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px 20px; }
+    .wide { grid-column:1 / -1; }
+    label { display:block; font-weight:650; margin-bottom:5px; }
+    .hint { display:block; font-size:.86rem; color:var(--muted); margin-bottom:6px; }
+    input,textarea,select { width:100%; border:1px solid #aabdc8; border-radius:8px; padding:11px 12px; font:inherit; color:var(--ink); background:#fff; }
+    textarea { min-height:84px; resize:vertical; }
+    input:focus,textarea:focus,select:focus,button:focus-visible { outline:3px solid #83c9c9; outline-offset:2px; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0 16px; }
+    button { cursor:pointer; border:0; border-radius:9px; padding:11px 16px; font:inherit; font-weight:650; }
+    .primary { background:var(--accent); color:white; }
+    .secondary { background:#e6eff1; color:var(--ink); }
+    .output { border-top:1px solid var(--line); padding-top:20px; }
+    .output[hidden] { display:none; }
+    .output textarea { min-height:360px; background:#f8fbfb; font-size:.93rem; }
+    .status { min-height:1.4em; color:var(--accent); font-weight:600; }
+    footer { color:var(--muted); font-size:.9rem; margin-top:22px; }
+    a { color:var(--accent); }
+    @media(max-width:650px) { main { margin:0 auto; padding:0 0 24px; } header,.body { border-radius:0; padding:24px 20px; } .grid { grid-template-columns:1fr; } .wide { grid-column:auto; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Legal &amp; News Brief Builder</h1>
+    <p>Make a focused research request you can use with your own AI assistant. Cover law, enforcement, reporting, and clearly labeled commentary.</p>
+  </header>
+  <div class="body">
+    <div class="intro"><strong>How it works:</strong> Fill in your interests, generate a request, and copy it into an assistant with web research. For a weekly briefing, that assistant also needs a scheduling feature. This page works locally and does not send your entries anywhere.</div>
+    <h2>Choose your briefing</h2>
+    <div class="grid">
+      <div class="wide">
+        <label for="topics">Topics *</label>
+        <span class="hint">Examples: cybersecurity law; healthcare fraud; employment discrimination.</span>
+        <textarea id="topics" placeholder="Enter the areas you want covered"></textarea>
+      </div>
+      <div>
+        <label for="jurisdiction">Jurisdiction or geographic scope</label>
+        <input id="jurisdiction" placeholder="e.g., United States federal law and New York">
+      </div>
+      <div>
+        <label for="audience">Your perspective</label>
+        <input id="audience" placeholder="e.g., practitioner, student, general reader">
+      </div>
+      <div class="wide">
+        <label for="questions">Standing questions (optional)</label>
+        <span class="hint">These will be answered in each weekly briefing when new evidence permits.</span>
+        <textarea id="questions" placeholder="e.g., Are new rules proposed for incident reporting?"></textarea>
+      </div>
+      <div>
+        <label for="day">Weekly day</label>
+        <select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+      </div>
+      <div>
+        <label for="time">Preferred time</label>
+        <input id="time" type="time" value="08:00">
+      </div>
+      <div>
+        <label for="timezone">Your timezone</label>
+        <input id="timezone" placeholder="e.g., America/New_York">
+      </div>
+      <div>
+        <label for="length">Briefing length</label>
+        <select id="length"><option value="300–500">Short (300–500 words)</option><option value="150–250">Very short (150–250 words)</option><option value="500–700">Detailed (500–700 words)</option></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="weekly" type="button">Create weekly request</button>
+      <button class="secondary" id="sample" type="button">Create one-time request</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <section class="output" id="output" hidden>
+      <h2 id="outputTitle">Your request</h2>
+      <textarea id="prompt" readonly aria-label="Generated request"></textarea>
+      <div class="actions"><button class="primary" id="copy" type="button">Copy request</button><button class="secondary" id="download" type="button">Download as text</button></div>
+      <p id="nextStep"></p>
+    </section>
+    <footer>Each person uses their own assistant and account. This page contains no API key, login, subscription, or connection to another person's briefing. Legal status should be checked against primary sources; this briefing is information, not advice for a specific matter.</footer>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let mode = "weekly";
+  const value = id => $(id).value.trim();
+  function build(kind) {
+    const topics = value("topics");
+    if (!topics) { $("status").textContent = "Enter at least one topic to continue."; $("topics").focus(); return; }
+    mode = kind;
+    const jurisdiction = value("jurisdiction") || "the jurisdiction(s) most relevant to these topics; identify each one";
+    const audience = value("audience") || "an informed general reader";
+    const questions = value("questions");
+    const length = value("length");
+    const research = [
+      "Research " + topics + " in " + jurisdiction + " for " + audience + ".",
+      "Cover substantive developments beyond court opinions: enacted laws and bills, regulations and proposals, agency guidance and enforcement, important cases, credible news reporting, and attributed analysis or opinion. Verify legal status using primary sources and use diverse credible reporting for context.",
+      "Select at most five meaningful developments. For each, state what happened, why it matters, its jurisdiction and current status, and a direct source link with the publication and event dates when they differ. Distinguish binding law from proposals and pending cases; label analysis and opinion, attribute them, and note uncertainty or conflicting accounts.",
+      questions ? "Address these questions where the evidence permits; say what is unknown: " + questions : "",
+      "Synthesize rather than list headlines. Finish with a brief 'What to watch' section. Aim for " + length + " words. If little changed, say so briefly instead of filling space. Do not present this as advice for an individual legal matter."
+    ].filter(Boolean).join("\n\n");
+    if (kind === "weekly") {
+      const zone = value("timezone");
+      if (!zone) { $("status").textContent = "Enter your timezone for a weekly request (for example, America/New_York)."; $("timezone").focus(); return; }
+      const [hour,minute] = value("time").split(":").map(Number);
+      const clock = ((hour + 11) % 12 + 1) + ":" + String(minute).padStart(2,"0") + " " + (hour < 12 ? "a.m." : "p.m.");
+      $("prompt").value = "Create a recurring weekly briefing every " + value("day") + " at " + clock + " in " + zone + " using my own account. Each run, follow these instructions:\n\n" + research + "\n\nSearch developments since the previous successful briefing, or the prior seven days for the first run. Avoid repeating items without a material update. If you cannot schedule recurring tasks or research the web, tell me which capability is missing and give me the instructions I can use in a capable service. Do not claim a task was created unless it was confirmed.";
+      $("nextStep").textContent = "Paste this into an assistant that can research the web and create recurring tasks. Confirm that it reports the task and schedule as created.";
+      $("outputTitle").textContent = "Weekly setup request";
+    } else {
+      $("prompt").value = "Prepare a one-time sample briefing now. Search the past seven days (use today's date in my timezone) and follow these instructions:\n\n" + research;
+      $("nextStep").textContent = "Paste this into an assistant with web research to get a sample now. No recurring task will be requested.";
+      $("outputTitle").textContent = "One-time briefing request";
+    }
+    $("status").textContent = "Your request is ready.";
+    $("output").hidden = false;
+    $("output").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("weekly").addEventListener("click", () => build("weekly"));
+  $("sample").addEventListener("click", () => build("sample"));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("prompt").value); $("status").textContent = "Copied to clipboard."; }
+    catch { $("prompt").select(); $("status").textContent = "Clipboard access is unavailable. The text is selected; copy it with your keyboard."; }
+  });
+  $("download").addEventListener("click", () => {
+    const blob = new Blob([$("prompt").value], {type:"text/plain;charset=utf-8"});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = mode === "weekly" ? "weekly-legal-brief-request.txt" : "sample-legal-brief-request.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+})();
+</script>
+</body>
+</html>
